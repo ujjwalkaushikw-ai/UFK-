@@ -37,7 +37,7 @@ def load(folder):
 
 
 def guess_words(script):
-    """Before there is a recording: reading speed guessed from the length of each phrase."""
+    """Before there is a voiceover, for previews only: reading speed guessed from the length of each phrase."""
     t, words = 0.0, []
     for li, line in enumerate(script["lines"]):
         for c in line:

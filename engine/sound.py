@@ -91,12 +91,10 @@ def make(script, timeline, build):
         k = int(a * SR)
         bed[k:k + len(x)] += x[:max(0, n - k)]
     bed = np.tanh(bed * 1.1)
-    if (build / "voice.wav").exists():
-        voice = np.zeros(n)
-        v = wavfile.read(build / "voice.wav")[1][:n]
-        voice[:len(v)] = v
-        bed *= 0.5 * duck(voice)
-        bed += voice
+    voice = np.zeros(n)
+    v = wavfile.read(build / "voice.wav")[1][:n]
+    voice[:len(v)] = v
+    bed = bed * 0.5 * duck(voice) + voice
     fade = int(0.12 * SR)
     bed[-fade:] *= np.linspace(1, 0, fade)
     wavfile.write(build / "mix.wav", SR, bed.astype(np.float32))

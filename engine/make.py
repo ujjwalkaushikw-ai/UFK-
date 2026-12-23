@@ -6,8 +6,8 @@
     python3 engine/make.py royal-enfield cast               everyone in the episode, as one sheet
     python3 engine/make.py royal-enfield check              proves that no frame flickers
 
-Put a recording called voice.wav (or .m4a, .mp3) in the episode folder and everything is timed to it.
-Without one, the timing is guessed from the script and the film has no narrator.
+The voiceover comes first: put it in the episode folder as voice.wav (or .m4a, .mp3) and everything is timed to it.
+Without one there is no film, only previews with rough timing and no captions.
 """
 import hashlib
 import json
@@ -40,11 +40,12 @@ def prepare(folder):
             saved.write_text(json.dumps(old))
         words = old["words"]
     else:
-        (build / "voice.wav").unlink(missing_ok=True)
         words = timeline.guess_words(script)
     tl = timeline.build(script, words)
+    if not found:
+        tl["captions"] = []  # captions only ever come from a real voice
     (build / "timeline.json").write_text(json.dumps(tl))
-    print(f"{tl['end']} s long, " + (f"timed to {found[0].name}" if found else "timing guessed (no voice recording yet)"))
+    print(f"{tl['end']} s long, " + (f"timed to {found[0].name}" if found else "rough timing and no captions, because there is no voiceover yet"))
     return script, tl, build, bool(found)
 
 
@@ -60,12 +61,14 @@ def main(episode=None, job="film", *args):
     script, tl, build, narrated = prepare(folder)
     if job != "film":
         return draw(folder, job, *args)
+    if not narrated:
+        raise SystemExit(f"No film was made: the voiceover comes first. Save it as {folder / 'voice.wav'} (.m4a and .mp3 work too) and run this again.")
     import sound
     from voice import even, ffmpeg
     final, working, silent, mix = build / f"{episode}.mp4", build / f"{episode}.tmp.mp4", build / "silent.tmp.mp4", build / "mix.wav"
     sound.make(script, tl, build)
     draw(folder, "film")
-    ffmpeg("-i", silent, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", even(mix, -14 if narrated else -19, "alimiter=limit=0.6:attack=3:release=60:level=false"), "-ac", 2, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", working)
+    ffmpeg("-i", silent, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", even(mix, -14, "alimiter=limit=0.6:attack=3:release=60:level=false"), "-ac", 2, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", working)
     working.replace(final)  # the finished name only ever belongs to a finished film
     silent.unlink()
     mix.unlink()

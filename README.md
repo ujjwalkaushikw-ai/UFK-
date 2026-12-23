@@ -3,11 +3,21 @@
 An engine for animated founder stories: painted people inside comic panels, where the panels are the transitions.
 Everything is drawn by code. A film is a script, some drawings and one command.
 
-## Make the example film
+## Make a film
+
+The voiceover always comes first. Pictures, captions, sound effects and the length of the film are all timed to it, so
+without a voiceover the engine stops and makes no film.
+
+1. Record or generate the words in `episodes/royal-enfield/script.json`, in order, as one file with nothing else in it.
+2. Save it in the same folder as `voice.wav` (`.m4a` and `.mp3` work too).
+3. Run
 
 ```
 python3 engine/make.py royal-enfield
 ```
+
+The engine finds every word, shortens the pauses, cleans the sound and sets the loudness. If it can't hear a line, it
+stops and tells you which one.
 
 The finished video is `episodes/royal-enfield/build/royal-enfield.mp4`. While it is being made it is called
 `royal-enfield.tmp.mp4`, so a file with the finished name is always a finished film.
@@ -21,16 +31,10 @@ npm install
 npx playwright install chromium
 ```
 
-## Add your voice
-
-1. Record the words in `episodes/royal-enfield/script.json`, in order, as one file.
-2. Save it in the same folder as `voice.wav` (`.m4a` and `.mp3` work too).
-3. Run the same command again.
-
-The engine finds every word, shortens the pauses, cleans the sound and sets the loudness. Pictures, captions, sound
-effects and the length of the film all follow your voice. If it can't hear a line, it stops and tells you which one.
-
 ## Other commands
+
+The first three also work before there is a voiceover, for looking at the art. The timing is then only a guess, and there
+are no captions.
 
 | Command | What you get |
 |---|---|

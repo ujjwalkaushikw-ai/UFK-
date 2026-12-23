@@ -15,6 +15,7 @@ from scipy.io import wavfile
 sys.dont_write_bytecode = True
 ENGINE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ENGINE))
+import make  # noqa: E402
 import timeline  # noqa: E402
 import voice  # noqa: E402
 
@@ -75,6 +76,22 @@ def test_timeline():
             caps = tl["captions"]
             assert all(a["t0"] < a["t1"] <= b["t0"] + 1e-9 for a, b in zip(caps, caps[1:])), f"{folder.name}: captions overlap"
             assert caps[-1]["t1"] == tl["end"]
+
+
+def test_voice_first():
+    """Without a voiceover there is no film, and previews carry no captions."""
+    with tempfile.TemporaryDirectory() as d:
+        folder = Path(d) / "film"
+        folder.mkdir()
+        (folder / "script.json").write_text('{"lines": [[{"say": "Hello there.", "show": "HELLO"}]]}')
+        assert make.prepare(folder)[1]["captions"] == []
+        try:
+            make.main(str(folder))
+        except SystemExit as e:
+            assert "voiceover comes first" in str(e)
+        else:
+            raise AssertionError("a film was made without a voiceover")
+        assert not list(folder.rglob("*.mp4"))
 
 
 def test_public_repo():
