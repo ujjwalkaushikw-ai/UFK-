@@ -1,0 +1,20 @@
+# made by the engine
+build/
+__pycache__/
+node_modules/
+*.mp4
+
+# This repo is public. Recordings, photos, keys and login files stay on your computer.
+voice.*
+!engine/voice.py
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+.env*
+*.pem
+*.key
+*credential*
+*secret*
+*token*

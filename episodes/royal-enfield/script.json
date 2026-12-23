@@ -1,0 +1,54 @@
+{
+  "title": "He Sold a Winner to Save a Loser",
+  "tail": 1.0,
+  "tempo": 1.0,
+  "say_as": { "enfield": "EH N F IY L D", "siddhartha": "S IH D AA R TH AH", "lal": "L AA L" },
+  "lines": [
+    [
+      { "say": "He's twenty-six, and", "show": "HE'S *26*" },
+      { "say": "the board", "show": "THE *BOARD*", "cue": { "crack1": 0 } },
+      { "say": "wants to kill", "show": "WANTS TO *KILL*" },
+      { "say": "the bike", "show": "THE *BIKE*", "cue": { "crack2": 0 } },
+      { "say": "he loves.", "show": "HE LOVES" }
+    ],
+    [
+      { "say": "The year is", "show": "THE YEAR IS", "cue": { "drop": 0.2 } },
+      { "say": "two thousand.", "show": "*2000*" },
+      { "say": "Royal Enfield", "show": "ROYAL ENFIELD", "cue": { "chart": 0.05 } },
+      { "say": "is drowning", "show": "IS *DROWNING*" },
+      { "say": "in losses.", "show": "IN *LOSSES*" },
+      { "say": "The choice:", "show": "THE CHOICE:", "cue": { "doors": 0.05 } },
+      { "say": "shut it down,", "show": "*SHUT* IT DOWN", "cue": { "shut": 0 } },
+      { "say": "or sell it.", "show": "OR *SELL* IT", "cue": { "sell": 0 } }
+    ],
+    [
+      { "say": "One person", "show": "ONE PERSON", "cue": { "flip": 0.48, "room": 0.05 } },
+      { "say": "stands up.", "show": "*STANDS UP*", "cue": { "rise": 0 } },
+      { "say": "Siddhartha Lal.", "show": "", "cue": { "name": 0 } },
+      { "say": "He asks for", "show": "HE ASKS FOR", "cue": { "strip": 0.05 } },
+      { "say": "one more", "show": "ONE MORE" },
+      { "say": "chance.", "show": "*CHANCE*" }
+    ]
+  ],
+  "sounds": [
+    { "play": "drone", "at": 0, "gain": 0.05 },
+    { "play": "heartbeat", "at": 0, "until": "flip", "gain": 0.34 },
+    { "play": "rain", "at": "drop", "plus": 0.2, "until": "flip", "gain": 0.05 },
+    { "play": "lift", "at": "rise", "gain": 0.028 },
+    { "play": "boom", "at": 0, "gain": 0.55 },
+    { "play": "boom", "at": "crack1", "gain": 0.7 },
+    { "play": "crack", "at": "crack1", "gain": 0.42 },
+    { "play": "boom", "at": "crack2", "gain": 0.95 },
+    { "play": "crack", "at": "crack2", "gain": 0.42 },
+    { "play": "boom", "at": "drop", "plus": 0.2, "gain": 0.95 },
+    { "play": "thud", "at": "drop", "plus": 0.2, "gain": 0.6 },
+    { "play": "thud", "at": "chart", "plus": 0.12, "gain": 0.32 },
+    { "play": "thud", "at": "doors", "plus": 0.12, "gain": 0.32 },
+    { "play": "slam", "at": "shut", "gain": 0.85 },
+    { "play": "slam", "at": "sell", "gain": 0.85 },
+    { "play": "page", "at": "flip", "gain": 0.1 },
+    { "play": "boom", "at": "rise", "plus": 0.17, "gain": 0.95 },
+    { "play": "thud", "at": "name", "plus": 0.1, "gain": 0.4 },
+    { "play": "thud", "at": "strip", "plus": 0.1, "gain": 0.3 }
+  ]
+}

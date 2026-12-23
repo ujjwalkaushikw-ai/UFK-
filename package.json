@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Building it Bigg film engine",
+  "dependencies": { "playwright": "1.63.0" }
+}
