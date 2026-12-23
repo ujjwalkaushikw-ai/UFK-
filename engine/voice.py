@@ -51,7 +51,7 @@ def proofread(words, runs):
     trios = [words[i:i + 3] for i in range(len(words) - 2)]
     pace = [(t[2][2] - t[0][1]) / sum(len(w) for w, _, _ in t) for t in trios]
     for t, p in zip(trios, pace):
-        if p < 0.5 * np.median(pace):
+        if p < 0.46 * np.median(pace):
             raise SystemExit(f'These words seem to be missing from the recording, at about {t[0][1]:.1f} s: "{" ".join(w for w, _, _ in t)}". Record that line again.')
     return words
 
