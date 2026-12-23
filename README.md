@@ -9,7 +9,7 @@ The voiceover always comes first. Pictures, captions, sound effects and the leng
 without a voiceover the engine stops and makes no film.
 
 1. Record or generate the words in `episodes/royal-enfield/script.json`, in order, as one file with nothing else in it.
-2. Save it in the same folder as `voice.wav` (`.m4a` and `.mp3` work too).
+2. Save it in the same folder as `voice.wav` (any sound file whose name starts with "voice" works).
 3. Run
 
 ```
@@ -17,7 +17,7 @@ python3 engine/make.py royal-enfield
 ```
 
 The engine finds every word, shortens the pauses, cleans the sound and sets the loudness. If it can't hear a line, it
-stops and tells you which one.
+stops and tells you which one. It also stops if you repeat yourself, say something extra or skip a phrase.
 
 The finished video is `episodes/royal-enfield/build/royal-enfield.mp4`. While it is being made it is called
 `royal-enfield.tmp.mp4`, so a file with the finished name is always a finished film.
@@ -71,5 +71,5 @@ big sounds only on big moments, no company logos and no invented quotes.
 
 ## This repo is public
 
-Photos, recordings, videos, API keys and login files stay on your computer. `.gitignore` keeps them out and
-`python3 engine/test.py` checks for them.
+Photos, recordings, videos, API keys and login files stay on your computer. `.gitignore` only lets
+code, scripts and this page in, and `python3 engine/test.py` checks that.

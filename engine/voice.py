@@ -26,7 +26,8 @@ def quiet_runs(x, rate, floor=-47):
     hop = rate // 100
     n = len(x) // hop
     level = 20 * np.log10(np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(1)) + 1e-9)
-    on = level > floor
+    hum, loud = np.percentile(level, [3, 95])
+    on = level > max(floor, min(hum + 9, loud - 20))  # louder than the hum of the room, but never so strict that soft sounds are lost
 
     def runs():
         cuts = np.flatnonzero(np.diff(on.astype(int))) + 1
@@ -41,10 +42,25 @@ def quiet_runs(x, rate, floor=-47):
     return [(s, a / 100, b / 100) for s, a, b in runs()]
 
 
+def proofread(words, runs):
+    """Stops if something was said that is not in the script, or if words of the script were left out."""
+    for speech, a, b in runs:
+        if speech and b - a > 0.5 and not any(s < b and e > a for _, s, e in words):
+            raise SystemExit(f"Something is said at {a:.1f} s in the recording that is not in the script: a repeat, a false start or an extra remark. Cut it out, or record again.")
+    # words that were never said get squeezed into a gap, far faster than this speaker talks
+    trios = [words[i:i + 3] for i in range(len(words) - 2)]
+    pace = [(t[2][2] - t[0][1]) / sum(len(w) for w, _, _ in t) for t in trios]
+    for t, p in zip(trios, pace):
+        if p < 0.5 * np.median(pace):
+            raise SystemExit(f'These words seem to be missing from the recording, at about {t[0][1]:.1f} s: "{" ".join(w for w, _, _ in t)}". Record that line again.')
+    return words
+
+
 def align(x, lines, say_as):
     """x: 16 kHz speech between -1 and 1. lines: [[word, ...], ...]. Returns [[word, start, end], ...]."""
     from pocketsphinx import Decoder
 
+    x = x + np.random.default_rng(0).normal(size=len(x)) * 5e-4  # AI voices leave perfect silence, which the word finder can't handle
     pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
     dec = Decoder(samprate=16000, bestpath=False, beam=1e-120, wbeam=1e-100, pbeam=1e-120, loglevel="FATAL")
     for w, sounds in say_as.items():
@@ -64,10 +80,18 @@ def align(x, lines, say_as):
         got = [[re.sub(r"\(\d+\)$", "", s.word), round(a + s.start_frame / 100, 3), round(a + (s.end_frame + 1) / 100, 3)] for s in dec.seg() if s.word[0] not in "<["]
         return (dec.hyp().best_score / max(1, (b - a) * 100), got) if [g[0] for g in got] == words else None
 
+    def finish(words):
+        runs = quiet_runs(x, 16000)
+        for w in words:  # a soft first word can be placed too early, in the pause before it
+            for speech, a, b in runs:
+                if not speech and b - a > 0.15 and a - 0.1 <= w[1] < b < w[2]:
+                    w[1] = round(b, 3)
+        return proofread(words, runs)
+
     total = len(x) / 16000
     whole = attempt([w for line in lines for w in line], 0, total)
     if whole:
-        return whole[1]
+        return finish(whole[1])
     # One unclear line can spoil the whole match. So go line by line, cutting only at pauses, and name the line that fails.
     pauses = [(a + b) / 2 for speech, a, b in quiet_runs(x, 16000) if not speech and b - a > 0.15 and a > 0]
     letters, pos, out = sum(len(w) for line in lines for w in line), 0.0, []
@@ -79,7 +103,7 @@ def align(x, lines, say_as):
             raise SystemExit(f'Could not hear line {i + 1} in the recording, from about {pos:.1f} s: "{" ".join(line)}". Record that line again, or change the script to what was said.')
         _, pos, got = max(tries)
         out += got
-    return out
+    return finish(out)
 
 
 def tighten(x, words, line_of, hold):

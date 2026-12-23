@@ -2,7 +2,9 @@
 // render.js puts `const TL = {...}` (the timeline) in front of this file.
 
 const W = 1080, H = 1920, INK = '#15100f', PAPER = '#fffdf8', HI = '#ffd62e';
-const T = TL.cues, END = TL.end; // T.<cue> = the second a named moment happens. Hang every movement off these.
+// T.<cue> = the second a named moment happens. Hang every movement off these. A misspelt cue stops the film.
+const T = new Proxy(TL.cues, { get: (o, k) => { if (k in o) return o[k]; throw new Error(`script.json has no cue called "${String(k)}".`); } });
+const END = TL.end;
 
 // ---------- numbers
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));

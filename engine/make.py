@@ -27,7 +27,7 @@ def prepare(folder):
     build = folder / "build"
     build.mkdir(exist_ok=True)
     script = timeline.load(folder)
-    found = sorted(p for p in folder.glob("voice.*") if p.suffix.lower() in (".wav", ".m4a", ".mp3", ".aac", ".flac", ".ogg"))
+    found = sorted(p for p in folder.iterdir() if p.is_file() and p.name.lower().startswith("voice"))
     if len(found) > 1:
         raise SystemExit(f"Keep only one recording in {folder.name}: " + ", ".join(p.name for p in found))
     if found:
@@ -62,7 +62,7 @@ def main(episode=None, job="film", *args):
     if job != "film":
         return draw(folder, job, *args)
     if not narrated:
-        raise SystemExit(f"No film was made: the voiceover comes first. Save it as {folder / 'voice.wav'} (.m4a and .mp3 work too) and run this again.")
+        raise SystemExit(f"No film was made: the voiceover comes first. Save it as {folder / 'voice.wav'} (any sound file whose name starts with 'voice' works) and run this again.")
     import sound
     from voice import even, ffmpeg
     final, working, silent, mix = build / f"{episode}.mp4", build / f"{episode}.tmp.mp4", build / "silent.tmp.mp4", build / "mix.wav"

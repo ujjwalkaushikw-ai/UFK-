@@ -50,6 +50,20 @@ def test_pauses():
     assert lengths[0] < 3.5, "the pauses were not shortened"
 
 
+def test_proofreading():
+    """A clean reading passes. A repeat, an extra remark or a skipped phrase stops the film."""
+    good = [["word", i * 0.4, i * 0.4 + 0.3] for i in range(12)]
+    runs = [(True, a, b) for _, a, b in good]
+    voice.proofread(good, runs)
+    skipped = good[:5] + [["word", 2.0 + i * 0.06, 2.05 + i * 0.06] for i in range(3)] + [[w, a + 1, b + 1] for w, a, b in good[5:]]
+    for name, words, heard in (("extra speech", good, runs + [(True, 6.0, 7.0)]), ("a skipped phrase", skipped, [])):
+        try:
+            voice.proofread(words, heard)
+        except SystemExit:
+            continue
+        raise AssertionError(f"{name} was not noticed")
+
+
 def test_speed():
     """A faster voice really gets shorter by the same amount as the word times."""
     with tempfile.TemporaryDirectory() as d:
@@ -61,7 +75,7 @@ def test_speed():
 
 def test_timeline():
     """Pictures, captions and length all follow the words, for every episode."""
-    for folder in sorted((ENGINE.parent / "episodes").iterdir()):
+    for folder in sorted(p.parent for p in (ENGINE.parent / "episodes").glob("*/script.json")):
         script = timeline.load(folder)
         words = timeline.guess_words(script)
         slow = [[w, a * 1.7, b * 1.7] for w, a, b in words]
@@ -99,7 +113,7 @@ def test_public_repo():
     names = subprocess.run(["git", "-C", str(ENGINE.parent), "ls-files", "-co", "--exclude-standard"], capture_output=True, text=True).stdout.split("\n")
     for name in filter(None, names):
         f = ENGINE.parent / name
-        assert f.suffix in (".py", ".js", ".json", ".md", ".txt") or f.name == ".gitignore", f"{name} does not belong in a public repo"
+        assert f.suffix in (".py", ".js") or f.name in (".gitignore", "README.md", "package.json", "requirements.txt", "script.json"), f"{name} does not belong in a public repo"
         found = re.search(r"-----BEGIN [A-Z ]*PRIVATE KEY|\b(sk|pk|rk)[-_][A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{30,}|\bAKIA[0-9A-Z]{16}|\bAIza[\w-]{30,}|\bxox[abp]-[\w-]{10,}|data:(image|audio|video)/[\w+]+;base64", f.read_text())
         assert not found, f"{name} looks like it contains a key or an embedded picture"
 
