@@ -12,8 +12,8 @@ const engine = __dirname, folder = path.join(engine, '..', 'episodes', episode |
 const WORKERS = Math.min(4, os.cpus().length);
 const read = (dir, names) => names.map(n => fs.readFileSync(path.join(dir, n), 'utf8')).join('\n');
 const timeline = JSON.parse(fs.readFileSync(path.join(out, 'timeline.json'), 'utf8'));
-const art = fs.readdirSync(folder).filter(f => f.endsWith('.js') && f != 'scenes.js').sort();
-const code = `const TL = ${JSON.stringify(timeline)};\n` + read(engine, ['paint.js', 'people.js', 'stage.js']) + '\n' + read(folder, [...art, 'scenes.js']);
+const js = fs.readdirSync(folder).filter(f => f.endsWith('.js')).sort(), scenes = js.filter(f => f.startsWith('scenes')), art = js.filter(f => !scenes.includes(f)); // scenes*.js come last
+const code = `const TL = ${JSON.stringify(timeline)};\n` + read(engine, ['paint.js', 'people.js', 'stage.js']) + '\n' + read(folder, [...art, ...scenes]);
 
 // Runs inside the page.
 const pageCode = `

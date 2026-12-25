@@ -4,7 +4,7 @@ A few big hits only: nothing plays on a cut unless script.json asks for it.
 """
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter, sosfilt
+from scipy.signal import butter, lfilter, sosfilt
 
 SR = 48000
 
@@ -75,7 +75,34 @@ def rain(r, d):
     return band(r.normal(size=len(t)), lo=900, hi=6500) * np.minimum(1, np.minimum(t / 0.3, (d - t) / 0.4))
 
 
-SOUNDS = {f.__name__: f for f in (boom, thud, slam, crack, page, drone, lift, heartbeat, rain)}
+def guitar(r, d):
+    """Slow picking on a warm open chord. Each string is a burst of noise that rings through a short loop."""
+    x = np.zeros(int(d * SR))
+    for n, t in enumerate(np.arange(0, d - 0.1, 0.27)):
+        loop = round(SR / (98, 146.8, 196, 246.9, 293.7, 246.9, 196, 146.8)[n % 8])
+        pluck = np.zeros(int(1.8 * SR))
+        pluck[:loop] = band(r.normal(size=loop), hi=3000)
+        ring = lfilter([1], np.r_[1, np.zeros(loop - 1), -0.498, -0.498], pluck)
+        i = int(t * SR)
+        x[i:i + len(ring)] += ring[:len(x) - i] / np.abs(ring).max()
+    return x
+
+
+def drums(r, d):
+    """Kick, snare and hats at 112 beats a minute."""
+    x, beat = np.zeros(int(d * SR)), 60 / 112
+    t = tt(0.22)
+    snare = (band(r.normal(size=len(t)), lo=900, hi=7000) * 1.4 + 0.5 * np.sin(2 * np.pi * 190 * t)) * np.exp(-t * 22)
+    hat = band(r.normal(size=len(t)), lo=7000) * np.exp(-t * 60) * 0.35
+    kick = boom(r, d, 0.3, 150, 46) * 1.3
+    for n in range(int(d / beat * 2) + 1):
+        for hit in [hat] + ([kick] if n % 8 in (0, 3, 4) else []) + ([snare] if n % 4 == 2 else []):
+            i = int(n * beat / 2 * SR)
+            x[i:i + len(hit)] += hit[:max(0, len(x) - i)]
+    return x
+
+
+SOUNDS = {f.__name__: f for f in (boom, thud, slam, crack, page, drone, lift, heartbeat, rain, guitar, drums)}
 
 
 def make(script, timeline, build):
@@ -88,6 +115,9 @@ def make(script, timeline, build):
             raise SystemExit(f'script.json sounds: there is no sound called "{s["play"]}". Choose from: {", ".join(SOUNDS)}.')
         a = when(s["at"]) + s.get("plus", 0)
         x = SOUNDS[s["play"]](np.random.default_rng(100 + i), max(0.5, when(s.get("until", end)) - a)) * s.get("gain", 1)
+        if "until" in s:
+            f = min(len(x), int(0.3 * SR))
+            x[-f:] *= np.linspace(1, 0, f)
         k = int(a * SR)
         bed[k:k + len(x)] += x[:max(0, n - k)]
     bed = np.tanh(bed * 1.1)
