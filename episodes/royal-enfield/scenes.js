@@ -50,6 +50,7 @@ function build() {
   A.lavender = paper('lavender', 23, 0.3);
   A.teal = paper('teal', 41, -0.12);
   A.road = paper('teal', 41, -0.12, x => sweep(x, 540, 1146, 1500, 58, -0.012, PALE.floor, 13, 30, 40));
+  buildRest();
 }
 
 // ---------- moving parts
@@ -78,8 +79,8 @@ const flicker = t => {
   const r = rng(1 + ((Math.floor(t * 15) * 7919) % 2147483)), n = (r(), r()), s = Math.sin(t * 5.1) + Math.sin(t * 8.3 + 1);
   return s > 0.5 ? 0.75 + 0.25 * n : s > -0.4 ? 0.25 + 0.5 * n * (n > 0.45) : n > 0.86 ? 0.6 : 0.04;
 };
-function bike(x, i, cx, cy, w, lamp) {
-  const { img, data: glass } = SPRITE.bike[i], [u, v] = middle(glass);
+function bike(x, i, cx, cy, w, lamp, set = 'bike') {
+  const { img, data: glass } = SPRITE[set][i], [u, v] = middle(glass);
   at(x, cx, cy, w / 1360, 0, () => {
     x.translate(-680, -500);
     x.drawImage(img, 0, 0);
@@ -94,7 +95,7 @@ function bike(x, i, cx, cy, w, lamp) {
 // which of the 64 painted bike angles this moment needs; the camera circles while the bike page is up
 const PARKED = 48;
 const bikeAngle = t => Math.floor(sg(t, T.crack2, T.drop + 0.35) * (BIKE_ANGLES - 0.01));
-const spritesAt = t => (t < T.crack2 || t > T.drop + 1 ? [['bike', PARKED]] : [['bike', PARKED], ['bike', bikeAngle(t)], ['bike', bikeAngle(Math.min(t, T.drop + 0.17))]]);
+const spritesAt = t => (t > T.shutin ? [['bike', PARKED], ['bike', 0], ['more', 0], ['more', 1], ['more', 2]] : t < T.crack2 || t > T.drop + 1 ? [['bike', PARKED]] : [['bike', PARKED], ['bike', bikeAngle(t)], ['bike', bikeAngle(Math.min(t, T.drop + 0.17))]]);
 
 const rain = (x, t, x0, y0, w, h, n, sp = 1) => {
   const r = rng(911);
@@ -253,7 +254,7 @@ const shot2 = (x, t) => { if (!knockDown(x, t, T.drop, pageBike, A.teal, () => f
 // ---------- SHOT 3: he stands up
 function shot3(x, t) {
   put(x, A.yellow);
-  const up = cl(back(sg(t, T.rise, T.rise + 0.5)), 0, 1.1), z = 1 + 0.045 * eio(sg(t, T.room, END));
+  const up = cl(back(sg(t, T.rise, T.rise + 0.5)), 0, 1.1), z = 1 + 0.045 * eio(sg(t, T.room, T.shutin));
   const camera = () => { x.translate(540, 930); x.scale(z, z); x.translate(-540, -930); };
   const he = () => man(x, 540, lerp(655, 432, up) + 3 * Math.sin(t * 2), lerp(0.268, 0.41, up), pulse(t, T.room + 0.4, T.room + 0.57) + pulse(t, T.name + 0.65, T.name + 0.83));
   panel(x, [[24, 300], [1056, 262], [1056, 1880], [24, 1880]], () => {
@@ -271,7 +272,7 @@ function shot3(x, t) {
   }
   nameCard(x, t, T.name, T.strip + 0.04, 'SIDDHARTHA LAL');
   if (t > T.strip) at(x, 1120 * slam(t, T.strip, 0.2), 0, 1, 0, () => panel(x, [[24, 1012], [1056, 950], [1056, 1262], [24, 1318]], () => {
-    skinFill(x); face(x, 540, 1160, lerp(1.46, 1.6, sg(t, T.strip, END)), { blink: pulse(t, T.strip + 0.4, T.strip + 0.58) });
+    skinFill(x); face(x, 540, 1160, lerp(1.46, 1.6, sg(t, T.strip, T.shutin)), { blink: pulse(t, T.strip + 0.4, T.strip + 0.58) });
   }));
 }
 
@@ -279,13 +280,14 @@ function shot3(x, t) {
 const HITS = [[T.crack1, 16], [T.crack2, 24], [T.drop + 0.2, 26], [T.chart + 0.12, 13], [T.doors + 0.12, 13], [T.shut, 20], [T.sell, 20], [T.rise + 0.17, 14], [T.name + 0.1, 12], [T.strip + 0.1, 10]];
 function frame(x, t) {
   shaken(x, t, HITS, () => {
-    if (t < T.drop) shot1(x, t);
+    if (t >= T.shutin) rest(x, t);
+    else if (t < T.drop) shot1(x, t);
     else if (t < T.flip) shot2(x, t);
     else shot3(x, t);
     pageTurn(x, t, T.flip, T.room, page2);
   });
   flash(x, t, [T.crack1, T.crack2]);
-  caption(x, t);
+  if (t < T.fin) caption(x, t);
 }
 
 // Everyone in the episode on one sheet, for checking the art.

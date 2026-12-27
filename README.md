@@ -64,7 +64,7 @@ Copy `episodes/royal-enfield` to a new name and change:
 - `lal_young.js`, `lal_now.js`: the people. One file for each face, painted from its own picture. Two ages of the same
   person are two separate faces.
 - `sets.js`, `bike.js`: the places and things.
-- `scenes.js`: what happens, always timed from a cue (`T.drop`, `T.rise`), never from a typed-in second.
+- `scenes.js` (and any other `scenes*.js`): what happens, always timed from a cue (`T.drop`, `T.rise`), never from a typed-in second.
 
 House rules: pale backgrounds only, at most three words in a caption, no text in the bottom fifth of the screen,
 big sounds only on big moments, no company logos and no invented quotes.

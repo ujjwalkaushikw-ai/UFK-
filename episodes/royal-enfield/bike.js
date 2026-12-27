@@ -3,7 +3,8 @@
 // drawBike(az) paints it from camera angle az and returns [picture, outline of the headlamp glass].
 // One angle takes about a second to paint, so render.js paints them once and keeps them (see SPRITES).
 
-function drawBike(az){
+const PAINT={green:['#0d3b34','#17614a','#2c8f5e','#c9f5c0','#22794f'],red:['#4a0d14','#8f1a20','#d8342b','#ffc2a0','#b3242a'],dark:['#17151c','#2c2833','#4d4756','#b0a8bd','#3a3542']};
+function drawBike(az,paint=PAINT.green){
  const [c,x]=mk(1360,1000),INK='#120d18';x.scale(2,2);x.translate(-400,-530);
  const h=30,d=255,F=775,look=[4,49,0],o=[750,797], // camera height, distance, zoom, target, centre on the page
   sub=(a,b)=>a.map((q,i)=>q-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nm=a=>{const l=Math.hypot(...a)||1;return a.map(q=>q/l)};
@@ -14,7 +15,7 @@ function drawBike(az){
  const toon=c4=>({f:n=>dot(n,L),th:[-.05,.42,.93],c:c4});
  const chrome={f:n=>dot(n,up)*.9-dot(n,rt)*.35,th:[-.5,-.12,.16,.38,.72],c:['#c9b088','#8ba3b5','#35455c','#eef7fa','#b9d6e2','#ffffff']};
  const flat=(m,n)=>m.c[m.th.filter(t=>m.f(n)>t).length];
- const GREEN=toon(['#0d3b34','#17614a','#2c8f5e','#c9f5c0']),RUB=toon(['#0d0c14','#1b1a26','#343446','#565a70']),LEA=toon(['#3a1719','#6d3022','#a8552f','#eaa467']),ALU=toon(['#3d4358','#747e95','#b6bfcc','#f4f7fa']),BLK=toon(['#0c0b13','#191825','#2f3044','#6d7590']);
+ const GREEN=toon(paint.slice(0,4)),RUB=toon(['#0d0c14','#1b1a26','#343446','#565a70']),LEA=toon(['#3a1719','#6d3022','#a8552f','#eaa467']),ALU=toon(['#3d4358','#747e95','#b6bfcc','#f4f7fa']),BLK=toon(['#0c0b13','#191825','#2f3044','#6d7590']);
  // grid of 3D points -> toon-shaded quads, with a hull outline
  const above=(ps,t)=>{const o=[];ps.forEach((a,i)=>{const b=ps[(i+1)%ps.length];if(a[2]>t)o.push(a);if((a[2]>t)!=(b[2]>t)){const u=(t-a[2])/(b[2]-a[2]);o.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,t+1e-9])}});return o};
  const mesh=(g,mat,w=2.6)=>{const q=[],I=g.length-1,J=g[0].length-1,loop=Math.hypot(...sub(g[0][0],g[0][J]))<.01,V=g.map(r=>r.map(pj));
@@ -61,7 +62,7 @@ function drawBike(az){
  tube([[37,85,0],[8,80,0],[-22,72,0]],2,BLK);tube([[-22,72,0],[-21,26,0]],2,BLK);tube([[39,76,0],[33,52,0],[25,24,0]],2.1,BLK);tube([[25,22,6],[0,13,7],[-24,18,7]],1.7,BLK);
  // toolbox
  const box=(x0,y0,x1,y1,z,q)=>R(48,t=>{const a=t*TAU;return[(x0+x1)/2+(x1-x0)/2*ell(Math.cos(a),q),(y0+y1)/2+(y1-y0)/2*ell(Math.sin(a),q),z]});
- mesh([box(-46,40,-23,63,3,.5),box(-46,40,-23,63,11,.5)],GREEN,2.6);poly2(box(-46,40,-23,63,11,.5),'#22794f',1.6);poly2(box(-43,43,-26,60,11.3,.55),'#2c8f5e',1.6);line(R(12,t=>[-42+13*t,58.6,11.6]),2,'#c9f5c0');disc(-34.5,51,2,11.7,'#e8f1f4',1.4);
+ mesh([box(-46,40,-23,63,3,.5),box(-46,40,-23,63,11,.5)],GREEN,2.6);poly2(box(-46,40,-23,63,11,.5),paint[4],1.6);poly2(box(-43,43,-26,60,11.3,.55),paint[2],1.6);line(R(12,t=>[-42+13*t,58.6,11.6]),2,paint[3]);disc(-34.5,51,2,11.7,'#e8f1f4',1.4);
  // gearbox + crankcase
  mesh([-8,-3,3,9].map(z=>box(-26,18,-2,41,z,.62)),ALU,2.6);poly2(box(-26,18,-2,41,9,.62),'#8e99ac',2);
  mesh([-9,-3,4,11].map(z=>ring(6,29,15,z)),ALU,2.8);disc(6,29,15,11,'#a3aebe',2);
@@ -110,4 +111,5 @@ function drawBike(az){
  return[c,glass];
 }
 const BIKE_ANGLES=64;
-const SPRITES={bike:{n:BIKE_ANGLES,draw:i=>drawBike(.98-.40*i/(BIKE_ANGLES-1))}};
+const MORE=[[.7,PAINT.red],[.16,PAINT.green],[.16,PAINT.dark]]; // red for the wedding, and two seen side-on
+const SPRITES={bike:{n:BIKE_ANGLES,draw:i=>drawBike(.98-.40*i/(BIKE_ANGLES-1))},more:{n:MORE.length,draw:i=>drawBike(...MORE[i])}};
